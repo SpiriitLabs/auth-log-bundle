@@ -47,11 +47,12 @@ final readonly class ConfirmationUrlGenerator
             [
                 'action' => $action->value,
                 'token' => $token,
+                // Only expiry guard on Symfony 6.4, where sign() ignores its expiration argument.
                 'expires' => $expiresAt,
             ],
             UrlGeneratorInterface::ABSOLUTE_URL,
         );
 
-        return $this->uriSigner->sign($url);
+        return $this->uriSigner->sign($url, $expiresAt);
     }
 }
