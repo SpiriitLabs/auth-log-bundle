@@ -13,6 +13,7 @@ use Spiriit\Bundle\AuthLogBundle\AuthenticationLog\AuthenticationLogCreatorInter
 use Spiriit\Bundle\AuthLogBundle\AuthenticationLog\DoctrineAuthenticationLogHandler;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\FetchUserInformation;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\Geoip2LocateMethod;
+use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\InternetDataLocateMethod;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\IpApiLocateMethod;
 use Spiriit\Bundle\AuthLogBundle\Listener\LoginListener;
 use Spiriit\Bundle\AuthLogBundle\Messenger\AuthLoginMessage\AuthLoginMessageHandler;
@@ -78,6 +79,17 @@ class KernelTest extends KernelTestCase
         self::assertArrayHasKey('location', $config);
         self::assertArrayHasKey('provider', $config['location']);
         self::assertInstanceOf(IpApiLocateMethod::class, self::getContainer()->get('spiriit_auth_log.fetch_user_information_method'));
+    }
+
+    public function testLoadedLocationInternetDataConfig(): void
+    {
+        self::bootKernel(['config' => 'location_internetdata']);
+
+        $config = self::getContainer()->getParameter('spiriit_auth_log.config');
+
+        self::assertSame('internetData', $config['location']['provider']);
+        self::assertSame('a-key', $config['location']['internetdata_api_key']);
+        self::assertInstanceOf(InternetDataLocateMethod::class, self::getContainer()->get('spiriit_auth_log.fetch_user_information_method'));
     }
 
     public function testLoadedLocationGeoIpConfig(): void

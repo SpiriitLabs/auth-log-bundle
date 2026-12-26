@@ -36,8 +36,9 @@ spiriit_auth_log:
         sender_name: 'Your App Security'          # required
 
     location:
-        provider: null                # 'geoip2' (recommended), 'ipApi' (development only) or null
+        provider: null                # 'geoip2' (recommended), 'internetData', 'ipApi' (development only) or null
         geoip2_database_path: null    # required with the 'geoip2' provider
+        internetdata_api_key: null    # optional, with the 'internetData' provider
 
     confirmation:
         enabled: false

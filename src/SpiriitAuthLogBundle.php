@@ -23,6 +23,7 @@ use Spiriit\Bundle\AuthLogBundle\Disavowal\SessionInvalidatorInterface;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\FetchUserInformation;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\FetchUserInformationMethodInterface;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\Geoip2LocateMethod;
+use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\InternetDataLocateMethod;
 use Spiriit\Bundle\AuthLogBundle\FetchUserInformation\LocateUserInformation\IpApiLocateMethod;
 use Spiriit\Bundle\AuthLogBundle\Notification\MailerNotification;
 use Spiriit\Bundle\AuthLogBundle\Notification\NotificationInterface;
@@ -99,11 +100,14 @@ final class SpiriitAuthLogBundle extends AbstractBundle
                         ->scalarNode('provider')
                             ->defaultNull()
                             ->validate()
-                                ->ifNotInArray(['geoip2', 'ipApi', null])
-                                ->thenInvalid('The method "%s" is not supported. Use "geoip2" or "ipApi".')
+                                ->ifNotInArray(['geoip2', 'internetData', 'ipApi', null])
+                                ->thenInvalid('The method "%s" is not supported. Use "geoip2", "internetData" or "ipApi".')
                             ->end()
                         ->end()
                         ->scalarNode('geoip2_database_path')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('internetdata_api_key')
                             ->defaultNull()
                         ->end()
                     ->end()
@@ -290,20 +294,25 @@ final class SpiriitAuthLogBundle extends AbstractBundle
         $class = match ($config['location']['provider']) {
             'ipApi' => IpApiLocateMethod::class,
             'geoip2' => Geoip2LocateMethod::class,
+            'internetData' => InternetDataLocateMethod::class,
             default => null,
         };
 
-        if (IpApiLocateMethod::class === $class) {
+        if (IpApiLocateMethod::class === $class || InternetDataLocateMethod::class === $class) {
             $container->setDefinition('spiriit_auth_log.http_client', new Definition(HttpClientInterface::class))
                 ->setFactory([HttpClient::class, 'create'])
                 ->setArguments([['timeout' => 2, 'max_duration' => 4]])
                 ->addTag('http_client.client');
 
-            $container->setDefinition('spiriit_auth_log.fetch_user_information_method', new Definition(FetchUserInformationMethodInterface::class))
-                ->setClass(IpApiLocateMethod::class)
+            $locateMethod = $container->setDefinition('spiriit_auth_log.fetch_user_information_method', new Definition(FetchUserInformationMethodInterface::class))
+                ->setClass($class)
                 ->setArgument('$httpClient', new Reference('spiriit_auth_log.http_client'))
                 ->setArgument('$logger', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE))
                 ->setPublic(true);
+
+            if (InternetDataLocateMethod::class === $class) {
+                $locateMethod->setArgument('$apiKey', $config['location']['internetdata_api_key'] ?? null);
+            }
         } elseif (Geoip2LocateMethod::class === $class) {
             $container->setDefinition('spiriit_auth_log.fetch_user_information_method', new Definition(FetchUserInformationMethodInterface::class))
                 ->setClass(Geoip2LocateMethod::class)

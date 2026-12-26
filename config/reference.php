@@ -711,6 +711,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     location?: array{
  *         provider?: scalar|Param|null, // Default: null
  *         geoip2_database_path?: scalar|Param|null, // Default: null
+ *         internetdata_api_key?: scalar|Param|null, // Default: null
  *     },
  *     confirmation?: array{ // Enables the "It was me / It wasn't me" signed confirmation links in the notification email.
  *         enabled?: bool|Param, // Default: false

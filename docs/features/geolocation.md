@@ -4,11 +4,12 @@ description: "Enrich each log with city, country and coordinates — a local Max
 
 # Geolocation
 
-Geolocation enriches each log with a city, country, latitude and longitude. Two providers are available — **GeoIP2 is the one to use in production**, IP API is a development convenience.
+Geolocation enriches each log with a city, country, latitude and longitude. Three providers are available — **GeoIP2 is the one to use in production**, InternetData is an HTTPS API when you would rather not maintain a database, and IP API is a development convenience.
 
 | Provider | Outbound call | Production |
 |---|---|---|
 | `geoip2` | none — local database lookup | ✅ recommended |
+| `internetData` | HTTPS call to a third party | ✅ once the transfer is declared |
 | `ipApi` | unencrypted HTTP call to a third party | ❌ development only |
 
 ## GeoIP2 (local database) — recommended
@@ -27,6 +28,21 @@ spiriit_auth_log:
 ```
 
 You must download the `GeoLite2-City.mmdb` database yourself and keep it up to date.
+
+## InternetData (external service)
+
+Calls the [InternetData](https://internetdata.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-auth-log-bundle) API over HTTPS, with no database to maintain.
+
+```yaml
+spiriit_auth_log:
+    location:
+        provider: 'internetData'
+        internetdata_api_key: '%env(INTERNETDATA_API_KEY)%' # optional
+```
+
+The log gets the country. The city and the coordinates are only filled with the API key of a paid plan, and stay `null` otherwise.
+
+The request has the same time limits as IP API's below, and any failure drops the location and lets the login proceed. The IP address of every authenticated user goes to a third party here too, so declare the transfer in your record of processing activities: [terms](https://internetdata.io/terms?utm_source=github&utm_medium=referral&utm_campaign=integration-auth-log-bundle), [privacy policy](https://internetdata.io/privacy?utm_source=github&utm_medium=referral&utm_campaign=integration-auth-log-bundle).
 
 ## IP API (external service) — development only
 

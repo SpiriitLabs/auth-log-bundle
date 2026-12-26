@@ -33,7 +33,7 @@ To ensure strong authentication security, this bundle aligns with guidance from 
 ## Features
 
 - **Authentication Event Logging**: Track successful logins with IP, user agent, timestamp and location
-- **Geolocation Support**: Enrich logs with location data using a local GeoIP2 database (recommended) or the IP API service
+- **Geolocation Support**: Enrich logs with location data using a local GeoIP2 database (recommended), the InternetData API or the IP API service
 - **Email Notifications**: Automatically alert users when a login from an unknown context is detected
 - **Messenger Integration**: Optional async processing with Symfony Messenger
 - **Repository-Based Persistence**: No factory or listener boilerplate — implement two interfaces in your repository and you're done
@@ -184,6 +184,14 @@ spiriit_auth_log:
     location:
         provider: 'geoip2'
         geoip2_database_path: '%kernel.project_dir%/var/GeoLite2-City.mmdb'
+```
+
+**InternetData** (external API over HTTPS), the city and coordinates need a paid plan's key:
+```yaml
+spiriit_auth_log:
+    location:
+        provider: 'internetData'
+        internetdata_api_key: '%env(INTERNETDATA_API_KEY)%' # optional
 ```
 
 **IP API** (external API, 45 req/min free) — development only:
