@@ -14,9 +14,9 @@ readonly class LocateValues
     public function __construct(
         public string $country,
         public string $country_code,
-        public string $city,
-        public float $latitude,
-        public float $longitude,
+        public ?string $city = null,
+        public ?float $latitude = null,
+        public ?float $longitude = null,
     ) {
     }
 
@@ -28,9 +28,9 @@ readonly class LocateValues
         return new self(
             country: $data['country'],
             country_code: $data['country_code'],
-            city: $data['city'],
-            latitude: $data['latitude'],
-            longitude: $data['longitude']
+            city: $data['city'] ?? null,
+            latitude: $data['latitude'] ?? null,
+            longitude: $data['longitude'] ?? null
         );
     }
 }

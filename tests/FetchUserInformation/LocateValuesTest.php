@@ -32,4 +32,14 @@ final class LocateValuesTest extends TestCase
         self::assertSame(48.8566, $result->latitude);
         self::assertSame(2.3522, $result->longitude);
     }
+
+    public function testFromArrayAcceptsACountryAlone(): void
+    {
+        $result = LocateValues::fromArray(['country' => 'France', 'country_code' => 'FR']);
+
+        self::assertSame('France', $result->country);
+        self::assertNull($result->city);
+        self::assertNull($result->latitude);
+        self::assertNull($result->longitude);
+    }
 }
